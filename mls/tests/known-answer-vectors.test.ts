@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
-import { decodeMlsMessage, encodeMlsMessage } from "ts-mls";
+import { encode, mlsMessageDecoder, mlsMessageEncoder } from "ts-mls";
 import {
+  MLS_ADAPTER_INTEROP_RECEIPT_SHA256,
   MLS_MESSAGE_VECTOR_SHA256,
   MLS_WORKING_GROUP_VECTOR_REVISION,
   mlsProviderCertification,
@@ -11,14 +12,14 @@ const OFFICIAL_KEY_PACKAGE =
 
 test("round-trips the pinned MLS Working Group KeyPackage vector", () => {
   const bytes = Uint8Array.fromHex(OFFICIAL_KEY_PACKAGE);
-  const decoded = decodeMlsMessage(bytes, 0);
+  const decoded = mlsMessageDecoder(bytes, 0);
 
   expect(decoded).toBeDefined();
   expect(decoded?.[1]).toBe(bytes.length);
-  expect(encodeMlsMessage(decoded![0])).toEqual(bytes);
+  expect(encode(mlsMessageEncoder, decoded![0])).toEqual(bytes);
 });
 
-test("binds certification to the immutable official vector corpus", () => {
+test("binds certification to immutable vector and interop evidence", async () => {
   expect(mlsProviderCertification.claims).toContain("known-answer-vectors");
   expect(mlsProviderCertification.vectors).toEqual([
     {
@@ -26,5 +27,18 @@ test("binds certification to the immutable official vector corpus", () => {
       sourceUrl: `https://raw.githubusercontent.com/mlswg/mls-implementations/${MLS_WORKING_GROUP_VECTOR_REVISION}/test-vectors/messages.json`,
     },
   ]);
-  expect(mlsProviderCertification.claims).not.toContain("cross-implementation");
+  expect(mlsProviderCertification.claims).toContain("cross-implementation");
+  expect(mlsProviderCertification.implementations).toEqual([
+    { name: "ts-mls", version: "2.0.0-rc.16" },
+    { name: "OpenMLS", version: "0.9.0" },
+  ]);
+  const receipt = await Bun.file(
+    new URL(
+      "../evidence/absolutejs-e2ee-mls-0.5.0-openmls-0.9.0-application.json",
+      import.meta.url,
+    ),
+  ).bytes();
+  expect(new Bun.CryptoHasher("sha256").update(receipt).digest("hex")).toBe(
+    MLS_ADAPTER_INTEROP_RECEIPT_SHA256,
+  );
 });

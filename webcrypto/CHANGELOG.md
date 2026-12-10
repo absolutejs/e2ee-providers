@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.4
+
+- Declare compatibility with the `@absolutejs/e2ee` 0.8 recovery-grant and
+  atomic member-replacement contracts; envelope behavior is unchanged.
+
+## 0.2.3
+
+- Declare compatibility with the `@absolutejs/e2ee` 0.7 mode-bound messaging
+  contract; envelope behavior is unchanged.
+
+## 0.2.2
+
+- Declare compatibility with the `@absolutejs/e2ee` 0.6 independent-audit
+  evidence contract and bind Bun evidence to this exact package release.
+
 ## 0.2.1
 
 - Add a separately scoped Chromium certification report backed by executable

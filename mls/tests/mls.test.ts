@@ -111,6 +111,7 @@ const setup = async (
   if (welcome === undefined) throw new Error("Expected Bob's Welcome.");
   const bobSession = await bobProvider.joinConversation({
     credential: bob,
+    expectedSecurityMode: mode,
     welcome: welcome.bytes,
   });
 
@@ -118,6 +119,7 @@ const setup = async (
     alice,
     aliceProvider,
     aliceSession,
+    authenticationService,
     bob,
     bobKeyPackage,
     bobProvider,
@@ -198,9 +200,44 @@ describe("MLS messaging provider", () => {
     await expect(
       surface.bobProvider.joinConversation({
         credential: surface.bob,
+        expectedSecurityMode: "strict-e2ee",
         welcome: welcome.bytes,
       }),
     ).rejects.toThrow("available KeyPackage");
+  });
+
+  test("rejects mode substitution without consuming the Welcome KeyPackage", async () => {
+    const surface = await setup("managed-recovery");
+    const charlieProvider = await createMlsMessagingProvider({
+      authenticationService: surface.authenticationService,
+      stateProtection: surface.stateProtection,
+    });
+    const charlie = await charlieProvider.createDeviceCredential({
+      deviceId: "charlie-tablet",
+      identityId: "charlie",
+    });
+    const keyPackage = await charlieProvider.createKeyPackage({
+      credential: charlie,
+      expiresAt: NOW + 30_000,
+    });
+    const membership = await surface.aliceSession.addMembers([keyPackage]);
+    const welcome = membership.welcomes[0];
+    if (welcome === undefined) throw new Error("Expected Charlie's Welcome.");
+
+    await expect(
+      charlieProvider.joinConversation({
+        credential: charlie,
+        expectedSecurityMode: "strict-e2ee",
+        welcome: welcome.bytes,
+      }),
+    ).rejects.toThrow("does not match expected mode");
+    const joined = await charlieProvider.joinConversation({
+      credential: charlie,
+      expectedSecurityMode: "managed-recovery",
+      welcome: welcome.bytes,
+    });
+    expect(joined.securityMode).toBe("managed-recovery");
+    await joined.close();
   });
 
   test("seals and restores evolving conversation state", async () => {
@@ -251,6 +288,58 @@ describe("MLS messaging provider", () => {
         securityEpoch: 2,
         senderId: "bob-laptop",
       }),
+    ).rejects.toThrow();
+  });
+
+  test("atomically replaces a lost member with a fresh device", async () => {
+    const surface = await setup("managed-recovery");
+    const replacementProvider = await createMlsMessagingProvider({
+      authenticationService: surface.authenticationService,
+      authorizeMembershipChange: () => true,
+      now: () => NOW,
+      stateProtection: surface.stateProtection,
+    });
+    const replacement = await replacementProvider.createDeviceCredential({
+      deviceId: "bob-replacement",
+      identityId: "bob",
+    });
+    const keyPackage = await replacementProvider.createKeyPackage({
+      credential: replacement,
+      expiresAt: NOW + 30_000,
+    });
+
+    const replaced = await surface.aliceSession.replaceMembers({
+      add: [keyPackage],
+      removeDeviceIds: ["bob-laptop"],
+    });
+    expect(replaced.epoch).toBe(2);
+    expect(replaced.handshake).toHaveLength(1);
+    expect(replaced.welcomes).toHaveLength(1);
+    expect(
+      (await surface.aliceSession.members()).map(
+        ({ credential }) => credential.deviceId,
+      ),
+    ).toEqual(["alice-phone", "bob-replacement"]);
+
+    const welcome = replaced.welcomes[0];
+    if (welcome === undefined) throw new Error("Expected replacement Welcome.");
+    const replacementSession = await replacementProvider.joinConversation({
+      credential: replacement,
+      expectedSecurityMode: "managed-recovery",
+      welcome: welcome.bytes,
+    });
+    expect(replacementSession.epoch).toBe(2);
+    const removedMemberMessage = await surface.bobSession.protect(
+      Uint8Array.of(1),
+      {
+        conversationId: "conversation-1",
+        purpose: "chat.message",
+        securityEpoch: 1,
+        senderId: "bob-laptop",
+      },
+    );
+    await expect(
+      surface.aliceSession.process(removedMemberMessage),
     ).rejects.toThrow();
   });
 
