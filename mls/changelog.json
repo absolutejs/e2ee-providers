@@ -1,0 +1,35 @@
+{
+  "contract": 1,
+  "name": "@absolutejs/e2ee-mls",
+  "releases": [
+    {
+      "changes": [
+        {
+          "kind": "fixed",
+          "summary": "Builds its manifest with typebox 1.x, which @absolutejs/manifest 0.10 requires; with @sinclair/typebox, setting defaults were skipped and tools were refused when called",
+          "symbols": ["manifest"]
+        },
+        {
+          "kind": "changed",
+          "summary": "Certification is re-bound to this exact release: a fresh adapter-bound OpenMLS 0.9.0 interop receipt for 0.6.0 and re-run Chromium evidence",
+          "symbols": [
+            "MLS_ADAPTER_INTEROP_RECEIPT_SHA256",
+            "mlsProviderCertification",
+            "mlsBrowserProviderCertification"
+          ]
+        },
+        {
+          "kind": "breaking",
+          "migration": {
+            "instruction": "Upgrade @absolutejs/e2ee to 0.8.1 (any >=0.8.1 <0.9.0) alongside this release; no call sites change.",
+            "manual": true
+          },
+          "summary": "Requires @absolutejs/e2ee 0.8.1 or later within 0.8 as its peer, the release whose manifest is built with typebox 1.x",
+          "symbols": ["createMlsMessagingProvider", "mlsProviderManifest"]
+        }
+      ],
+      "date": "2026-12-10",
+      "version": "0.6.0"
+    }
+  ]
+}

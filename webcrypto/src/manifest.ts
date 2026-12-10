@@ -1,5 +1,5 @@
 import { defineManifest } from "@absolutejs/manifest";
-import { Type } from "@sinclair/typebox";
+import { Type } from "typebox";
 
 export const manifest = defineManifest<{
   maxPlaintextBytes?: number;
@@ -27,7 +27,7 @@ export const manifest = defineManifest<{
     peers: [
       {
         name: "@absolutejs/e2ee",
-        range: ">=0.1.0 <0.5",
+        range: ">=0.8.1 <0.9.0",
         reason: "provider contract",
       },
     ],

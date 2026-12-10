@@ -11,7 +11,7 @@ export const MLS_WORKING_GROUP_VECTOR_REVISION =
 export const MLS_MESSAGE_VECTOR_SHA256 =
   "b194abe1561995223482dbad51c180146920dc2f637e74d01e07a388308791fb";
 export const MLS_ADAPTER_INTEROP_RECEIPT_SHA256 =
-  "9dff8de14e42eb789420331ac57c067657a55fd204402c4df4bf2a987373917a";
+  "df386fbe9ffffe30a99f433cd615f4e65100e7355f55b71279ddef103cc3c2a4";
 export const MLS_CERTIFICATION_SCENARIOS = Object.freeze([
   "manifest-conformance",
   "official-message-wire-vector",
@@ -66,7 +66,7 @@ const browserEvidenceStatement = JSON.stringify({
 
 export const mlsProviderCertification = defineE2EECertificationReport({
   claims,
-  completedAt: "2026-08-26T23:44:54.765Z",
+  completedAt: "2026-12-10T04:11:31.830Z",
   contract: 1,
   evidenceDigestSha256: bytesToHex(
     sha256(new TextEncoder().encode(evidenceStatement)),
@@ -93,7 +93,7 @@ export const mlsProviderCertification = defineE2EECertificationReport({
 
 export const mlsBrowserProviderCertification = defineE2EECertificationReport({
   claims: browserClaims,
-  completedAt: "2026-08-26T23:45:11.000Z",
+  completedAt: "2026-12-10T04:10:00.000Z",
   contract: 1,
   evidenceDigestSha256: bytesToHex(
     sha256(new TextEncoder().encode(browserEvidenceStatement)),

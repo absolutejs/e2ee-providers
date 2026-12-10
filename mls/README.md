@@ -77,7 +77,7 @@ The repository contains a sanitized
 [upstream migration receipt](./evidence/upstream-ts-mls-2.0.0-rc.16-openmls-0.9.0-welcome-join.json)
 showing this exact engine release and OpenMLS 0.9.0 passing the official
 role-permuting `welcome_join` matrix for ciphersuite 1. A separate
-[adapter-bound receipt](./evidence/absolutejs-e2ee-mls-0.5.0-openmls-0.9.0-application.json)
+[adapter-bound receipt](./evidence/absolutejs-e2ee-mls-0.6.0-openmls-0.9.0-application.json)
 shows this package creating the group, admitting OpenMLS's KeyPackage, delivering
 the Welcome, and authenticating application data in both directions. Receipts
 contain result metadata only; raw transcripts and test key material are not
