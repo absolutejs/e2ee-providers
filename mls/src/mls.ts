@@ -245,21 +245,25 @@ export const createMlsMessagingProvider = async (
         credential: Credential,
         publicKey: Uint8Array,
       ) => {
+        let decoded: ReturnType<typeof credentialFromMls>;
         try {
-          const decoded = credentialFromMls(credential);
+          decoded = credentialFromMls(credential);
           validateDeviceCredential(decoded, now());
-          const result =
-            await options.authenticationService.validateDeviceCredential({
-              credential: decoded,
-              publicKey,
-            });
-          return (
-            result.status === "valid" &&
-            result.identityId === decoded.identityId
-          );
         } catch {
+          // A credential that doesn't decode or has lapsed is invalid.
           return false;
         }
+        // The authentication service failing is an outage, not a verdict:
+        // it propagates, so the message can be processed again later
+        // instead of the member being refused as if forged.
+        const result =
+          await options.authenticationService.validateDeviceCredential({
+            credential: decoded,
+            publicKey,
+          });
+        return (
+          result.status === "valid" && result.identityId === decoded.identityId
+        );
       },
       validateSuccessorCredential: async (oldCredential, newCredential) => {
         try {
