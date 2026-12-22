@@ -384,4 +384,57 @@ describe("MLS messaging provider", () => {
       surface.aliceProvider.restoreConversation({ sealedState: sealed }),
     ).rejects.toThrow();
   });
+
+  test("an authentication service outage propagates instead of refusing the member as invalid", async () => {
+    const fixture = authenticationFixture();
+    let down = false;
+    const authenticationService: AuthenticationService = {
+      ...fixture,
+      validateDeviceCredential: async (input) => {
+        if (down) throw new Error("auth store down");
+        return fixture.validateDeviceCredential(input);
+      },
+    };
+    const options = {
+      authenticationService,
+      authorizeMembershipChange: () => true,
+      now: () => NOW,
+      stateProtection: await stateProtectionFixture(),
+    };
+    const aliceProvider = await createMlsMessagingProvider(options);
+    const bobProvider = await createMlsMessagingProvider(options);
+    const alice = await aliceProvider.createDeviceCredential({
+      deviceId: "alice-phone",
+      identityId: "alice",
+    });
+    const bob = await bobProvider.createDeviceCredential({
+      deviceId: "bob-laptop",
+      identityId: "bob",
+    });
+    const bobKeyPackage = await bobProvider.createKeyPackage({
+      credential: bob,
+      expiresAt: NOW + 30_000,
+    });
+    const aliceSession = await aliceProvider.createConversation({
+      conversationId: "conversation-outage",
+      creatorCredential: alice,
+      securityMode: "strict-e2ee",
+    });
+    const membership = await aliceSession.addMembers([bobKeyPackage]);
+    const welcome = membership.welcomes[0];
+    if (welcome === undefined) throw new Error("Expected Bob's Welcome.");
+    const join = () =>
+      bobProvider.joinConversation({
+        credential: bob,
+        expectedSecurityMode: "strict-e2ee",
+        welcome: welcome.bytes,
+      });
+    down = true;
+    await expect(join()).rejects.toThrow("auth store down");
+    down = false;
+    const bobSession = await join();
+    expect(
+      (await bobSession.members()).map((member) => member.credential.deviceId),
+    ).toEqual(["alice-phone", "bob-laptop"]);
+  });
 });
