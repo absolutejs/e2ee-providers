@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/e2ee-webcrypto",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Experimental RFC 9180 HPKE envelope provider for @absolutejs/e2ee using WebCrypto-backed primitives.",
   "type": "module",
   "license": "Apache-2.0",
@@ -38,7 +38,8 @@
       "import": "./dist/manifest.js",
       "default": "./dist/manifest.js"
     },
-    "./manifest.json": "./dist/manifest.json"
+    "./manifest.json": "./dist/manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "files": [
     "CHANGELOG.md",
@@ -46,7 +47,8 @@
     "README.md",
     "SECURITY.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "diagnostics.mjs"
   ],
   "publishConfig": {
     "access": "public"
@@ -77,6 +79,8 @@
     "@absolutejs/e2ee": ">=0.8.1 <0.9.0"
   },
   "absolutejs": {
-    "manifestContract": 2
+    "manifestContract": 2,
+    "doctorContract": 1,
+    "doctorHostChecks": true
   }
 }

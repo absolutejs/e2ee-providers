@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/e2ee-mls",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Experimental RFC 9420 MLS messaging provider for @absolutejs/e2ee.",
   "type": "module",
   "license": "Apache-2.0",
@@ -38,7 +38,8 @@
       "import": "./dist/manifest.js",
       "default": "./dist/manifest.js"
     },
-    "./manifest.json": "./dist/manifest.json"
+    "./manifest.json": "./dist/manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "files": [
     "CHANGELOG.md",
@@ -47,7 +48,8 @@
     "SECURITY.md",
     "changelog.json",
     "dist",
-    "evidence"
+    "evidence",
+    "diagnostics.mjs"
   ],
   "publishConfig": {
     "access": "public"
@@ -79,6 +81,8 @@
     "@absolutejs/e2ee": ">=0.8.1 <0.9.0"
   },
   "absolutejs": {
-    "manifestContract": 2
+    "manifestContract": 2,
+    "doctorContract": 1,
+    "doctorHostChecks": true
   }
 }
